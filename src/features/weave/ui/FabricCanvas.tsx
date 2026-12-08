@@ -4,6 +4,7 @@ import { boundCell, screenEnd } from '../../../shared/coordinates';
 import { drawCloth } from '../lib/cloth';
 import { drawOverlay } from '../lib/overlay';
 import type { Replay } from '../model/replay';
+import { drawBrocade, type BrocadePlan } from '../../brocade';
 
 const unit = 24;
 
@@ -13,14 +14,17 @@ interface Props {
   active: FabricCell;
   issues: FloatIssue[];
   replay: Replay | null;
+  brocadePlan: BrocadePlan;
   onSelect: (cell: FabricCell) => void;
 }
 
-export function FabricCanvas({ document, side, active, issues, replay, onSelect }: Props) {
+export function FabricCanvas({ document, side, active, issues, replay, brocadePlan, onSelect }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
+  const gold = useRef<HTMLCanvasElement>(null);
   const ends = document.warp.length;
   const rows = document.picks.length;
+  const wovenRow = replay && replay.woven < replay.last ? replay.woven : null;
 
   useLayoutEffect(() => {
     const context = canvas.current?.getContext('2d');
@@ -31,6 +35,11 @@ export function FabricCanvas({ document, side, active, issues, replay, onSelect 
     const context = overlay.current?.getContext('2d');
     if (context) drawOverlay(context, active, issues, side, ends, unit, replay);
   }, [active, ends, issues, replay, rows, side]);
+
+  useLayoutEffect(() => {
+    const context = gold.current?.getContext('2d');
+    if (context) drawBrocade(context, document, side, unit, brocadePlan, wovenRow);
+  }, [brocadePlan, document, side, wovenRow]);
 
   function select(event: PointerEvent<HTMLButtonElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -55,6 +64,7 @@ export function FabricCanvas({ document, side, active, issues, replay, onSelect 
     <button type="button" className="cloth" aria-label="织样画布，使用方向键定位织点"
       onPointerDown={select} onKeyDown={move} style={{ aspectRatio: ends / rows }}>
       <canvas ref={canvas} width={ends * unit} height={rows * unit} aria-hidden="true" className="fabric-raster" />
+      <canvas ref={gold} width={ends * unit} height={rows * unit} aria-hidden="true" className="fabric-gold" />
       <canvas ref={overlay} width={ends * unit} height={rows * unit} aria-hidden="true" className="fabric-overlay" />
     </button>
   );

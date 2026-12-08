@@ -1,5 +1,6 @@
 import { Layers, RotateCcw } from 'lucide-react';
 import { DraftPanel } from '../features/draft';
+import { BrocadeCompare, BrocadePanel, GoldRowStrip, setBrocadeMode } from '../features/brocade';
 import { ExportPanel } from '../features/export';
 import { InspectionPanel, SideSwitch } from '../features/inspection';
 import { WarpPanel } from '../features/warp';
@@ -9,6 +10,7 @@ import { useLoom } from './useLoom';
 export function Studio() {
   const loom = useLoom();
   const { document, cell } = loom;
+  const wovenRow = loom.replay && loom.replay.woven < loom.replay.last ? loom.replay.woven : null;
 
   return (
     <>
@@ -30,6 +32,7 @@ export function Studio() {
             <WarpPanel document={document} end={cell.end} onEnd={loom.selectEnd} onSize={loom.onSize} onDye={loom.onDye} />
             <DraftPanel document={document} row={cell.row} end={cell.end} onRow={loom.selectRow} onLift={loom.onLift}
               onWeft={loom.onWeft} onPlain={loom.onPlain} />
+            <BrocadePanel document={document} plan={loom.brocadePlan} onEdit={loom.onBrocadeEdit} />
           </div>
 
           <section className="stage panel" aria-labelledby="stage-heading">
@@ -43,11 +46,12 @@ export function Studio() {
                 <span>{loom.side === 'face' ? document.warp.length : '01'}</span>
               </div>
               <FabricCanvas document={document} side={loom.side} active={cell} issues={loom.issues}
-                replay={loom.replay} onSelect={loom.select} />
+                replay={loom.replay} brocadePlan={loom.brocadePlan} onSelect={loom.select} />
               <div className="fabric-labels">
                 <span data-testid="active-cell">第 {cell.row + 1} 行 · 第 {cell.end + 1} 根经线</span>
                 <span><i />过长浮线</span>
               </div>
+              <GoldRowStrip document={document} plan={loom.brocadePlan} row={cell.row} wovenRow={wovenRow} />
             </div>
             <ReplayBar replay={loom.replay} row={cell.row} rows={document.picks.length} onRow={loom.selectRow}
               onPlay={loom.play} onStep={loom.step} onClose={loom.closeReplay} />
@@ -59,7 +63,11 @@ export function Studio() {
                 loom.selectIssue(issue);
                 window.document.getElementById('draft-row')?.focus();
               }} />
-            <ExportPanel document={document} side={loom.side} />
+            <BrocadeCompare state={document.brocade}
+              continuous={loom.brocadeCompare.continuous}
+              segmented={loom.brocadeCompare.segmented}
+              onSelect={mode => loom.onBrocadeEdit(current => setBrocadeMode(current, mode))} />
+            <ExportPanel document={document} side={loom.side} brocadePlan={loom.brocadePlan} />
           </aside>
         </div>
       </main>

@@ -10,17 +10,50 @@ export interface Pick {
   lift: boolean[];
 }
 
+export interface FabricCell {
+  row: number;
+  end: number;
+}
+
+export type BrocadeMode = 'continuous' | 'segmented';
+
+export interface Petal {
+  id: string;
+  name: string;
+  rowTop: number;
+  rowBottom: number;
+  endLeft: number;
+  endRight: number;
+  gold: boolean;
+}
+
+export interface VoidZone {
+  id: string;
+  name: string;
+  rowTop: number;
+  rowBottom: number;
+  endLeft: number;
+  endRight: number;
+}
+
+export interface BrocadeState {
+  mode: BrocadeMode;
+  goldYarn: number;
+  anchorCells: number;
+  tailCells: number;
+  maxCarryCells: number;
+  bobbinCells: number;
+  petals: Petal[];
+  voids: VoidZone[];
+}
+
 export interface LoomDocument {
   title: string;
   yarns: Yarn[];
   warp: number[];
   picks: Pick[];
   floatLimit: number;
-}
-
-export interface FabricCell {
-  row: number;
-  end: number;
+  brocade: BrocadeState;
 }
 
 export interface FloatIssue {

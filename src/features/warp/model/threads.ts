@@ -1,11 +1,12 @@
 import type { LoomDocument } from '../../../shared/document';
 import { groundLift, warpYarn } from '../lib/ground';
+import { clampBrocadeToSize } from '../../brocade';
 
 export const widths = [16, 24, 32, 40];
 
 export function resizeWarp(document: LoomDocument, size: number): LoomDocument {
   if (!widths.includes(size) || size === document.warp.length) return document;
-  return {
+  const resized: LoomDocument = {
     ...document,
     warp: Array.from({ length: size }, (_, end) => document.warp[end] ?? warpYarn(end, size)),
     picks: document.picks.map((pick, row) => ({
@@ -13,6 +14,7 @@ export function resizeWarp(document: LoomDocument, size: number): LoomDocument {
       lift: Array.from({ length: size }, (_, end) => pick.lift[end] ?? groundLift(row, end)),
     })),
   };
+  return clampBrocadeToSize(resized, size, resized.picks.length);
 }
 
 export function dyeEnd(document: LoomDocument, end: number, yarn: number): LoomDocument {

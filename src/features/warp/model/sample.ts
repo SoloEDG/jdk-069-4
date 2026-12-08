@@ -1,5 +1,6 @@
 import type { LoomDocument } from '../../../shared/document';
 import { groundLift, warpYarn } from '../lib/ground';
+import { defaultBrocade } from '../../brocade';
 
 const ends = 32;
 const rows = 24;
@@ -34,5 +35,6 @@ export function initialDocument(): LoomDocument {
       lift: Array.from({ length: ends }, (_, end) => sampleLift(row, end)),
     })),
     floatLimit: 6,
+    brocade: defaultBrocade(),
   };
 }

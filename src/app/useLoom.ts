@@ -5,6 +5,7 @@ import { advanceReplay, startReplay, type Replay } from '../features/weave';
 import { dyeEnd, initialDocument, resizeWarp } from '../features/warp';
 import { changeWeft, plainPick, toggleLift } from '../features/draft';
 import { changeLimit, findFloats } from '../features/inspection';
+import { buildBrocadePlan, compareModes } from '../features/brocade';
 
 const defaultCell: FabricCell = { row: 11, end: 13 };
 
@@ -15,6 +16,8 @@ export function useLoom() {
   const [issueId, setIssueId] = useState<string | null>(null);
   const [replay, setReplay] = useState<Replay | null>(null);
   const issues = useMemo(() => findFloats(document), [document]);
+  const brocadePlan = useMemo(() => buildBrocadePlan(document), [document]);
+  const brocadeCompare = useMemo(() => compareModes(document), [document]);
   const cell = boundCell(selected, document.picks.length, document.warp.length);
   const running = replay?.running ?? false;
 
@@ -70,6 +73,7 @@ export function useLoom() {
 
   return {
     document, side, cell, issues, issueId, replay,
+    brocadePlan, brocadeCompare,
     setSide,
     select,
     selectIssue,
@@ -87,6 +91,7 @@ export function useLoom() {
     onWeft: (yarn: number) => setEdited(current => changeWeft(current, cell.row, yarn)),
     onPlain: () => setEdited(current => plainPick(current, cell.row)),
     onLimit: (limit: number) => setDocument(current => changeLimit(current, limit)),
+    onBrocadeEdit: setEdited,
     reset, play, step,
     closeReplay: () => setReplay(null),
   };
